@@ -1,3 +1,7 @@
+## Metamorph 1.4.2
+
+* Morph menüsü açıkken sunucu bağlantısı kopunca oyunun çökmesi düzeltildi
+
 ## Metamorph 1.4.1
 
 Bu sürümden itibaren modun bakımı bu depoda yapılıyor. McLib `2.4.4` veya üstü gerekir, istemci ve sunucu aynı sürümde olmalıdır.
