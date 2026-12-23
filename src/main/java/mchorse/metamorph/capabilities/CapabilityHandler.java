@@ -38,29 +38,6 @@ public class CapabilityHandler
     public static final ResourceLocation MORPHING_CAP = new ResourceLocation(Metamorph.MOD_ID, "morphing_capability");
     public static final ResourceLocation MODEL_CAP = new ResourceLocation(Metamorph.MOD_ID, "model");
 
-    private static Boolean isMohist;
-
-    private static boolean isMohist()
-    {
-        if (isMohist != null)
-        {
-            return isMohist;
-        }
-
-        try
-        {
-            Class.forName("com.mohistmc.MohistMC");
-
-            isMohist = true;
-        }
-        catch (Exception e)
-        {
-            isMohist = false;
-        }
-
-        return isMohist;
-    }
-
     /**
      * Attach capabilities
      */
@@ -160,12 +137,18 @@ public class CapabilityHandler
         IMorphing morphing = Morphing.get(player);
         IMorphing oldMorphing = Morphing.get(event.getOriginal());
 
-        if (!isMohist())
+        /* Mohist respawns and teleports the same player object, in that case there is
+         * nothing to copy. HybridFix, however, gives that player fresh capabilities
+         * and fires this event for them, so what matters is whether the capability
+         * is the same one, and not which server is running */
+        if (morphing == null || oldMorphing == null || morphing == oldMorphing)
         {
-            if (Metamorph.keepMorphs.get() || !event.isWasDeath())
-            {
-                morphing.copy(oldMorphing, player);
-            }
+            return;
+        }
+
+        if (Metamorph.keepMorphs.get() || !event.isWasDeath())
+        {
+            morphing.copy(oldMorphing, player);
         }
     }
 
