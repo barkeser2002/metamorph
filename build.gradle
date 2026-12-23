@@ -23,6 +23,11 @@ sourceCompatibility = targetCompatibility = "1.8"
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
+
+    /* A newer JDK would otherwise compile in methods which don't exist in Java 8 */
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.release = 8
+    }
 }
 
 minecraft {
