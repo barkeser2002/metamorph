@@ -1,5 +1,6 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
 import mchorse.mclib.client.gui.framework.GuiBase;
 import mchorse.mclib.client.gui.framework.elements.GuiDelegateElement;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
@@ -123,6 +124,7 @@ public class GuiCreativeMorphsList extends GuiElement
         /* Initiate bottom bar */
         this.bar = new GuiElement(mc);
         this.search = new GuiTextElement(mc, this.morphs::setFilter);
+        this.search.placeholder(IKey.lang("metamorph.gui.search"));
         this.edit = new GuiButtonElement(mc, IKey.lang("metamorph.gui.edit"),  (b) -> this.enterEditMorph());
         this.edit.setEnabled(false);
         this.edit.flex().w(60);
@@ -516,7 +518,8 @@ public class GuiCreativeMorphsList extends GuiElement
 
     private void renderOnionSkin(GuiContext context)
     {
-        if (!this.doRenderOnionSkin)
+        /* The shader might be unavailable on some video cards */
+        if (!this.doRenderOnionSkin || !this.haveOnionSkin() || shader == null)
         {
             return;
         }
@@ -670,20 +673,15 @@ public class GuiCreativeMorphsList extends GuiElement
 
             if (morph != null && !morph.errorRendering)
             {
-                Gui.drawRect(area.x, area.y - 27, area.x + w + 8, area.y, 0xdd000000);
+                Gui.drawRect(area.x, area.y - 27, area.x + w + 8, area.y, GuiTheme.pick(GuiTheme.POPUP, 0xdd000000));
                 this.font.drawStringWithShadow(selected, area.x + 4, area.y - 23, 0xffffffff);
                 this.font.drawStringWithShadow(morph.name, area.x + 4, area.y - 12, 0x888888);
             }
             else
             {
-                Gui.drawRect(area.x, area.y - 16, area.x + w + 8, area.y, 0xdd000000);
+                Gui.drawRect(area.x, area.y - 16, area.x + w + 8, area.y, GuiTheme.pick(GuiTheme.POPUP, 0xdd000000));
                 this.font.drawStringWithShadow(selected, area.x + 4, area.y - 12, error ? 0xff1833 : 0xffffff);
             }
-        }
-
-        if (!this.isEditMode() && !this.search.field.isFocused() && this.search.field.getText().isEmpty())
-        {
-            this.font.drawStringWithShadow(I18n.format("metamorph.gui.search"), this.search.area.x + 5, this.search.area.y + 6, 0x888888);
         }
     }
 

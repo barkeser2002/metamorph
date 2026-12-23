@@ -1,5 +1,8 @@
 package mchorse.metamorph.client.gui.survival;
 
+import mchorse.mclib.client.gui.framework.elements.modals.GuiConfirmModal;
+import mchorse.mclib.client.gui.framework.elements.modals.GuiModal;
+import mchorse.mclib.client.gui.utils.GuiTheme;
 import mchorse.mclib.client.gui.framework.GuiBase;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.GuiScrollElement;
@@ -168,6 +171,23 @@ public class GuiSurvivalScreen extends GuiBase
     {
         AbstractMorph morph = this.morphs.getSelected();
 
+        if (morph == null)
+        {
+            return;
+        }
+
+        /* It can't be undone, and Backspace is easy to press by an accident */
+        GuiModal.addModal(this.root, () -> GuiConfirmModal.createTemplate(this.mc, this.root, IKey.lang("metamorph.gui.creative.context.remove_morph_modal"), (confirmed) ->
+        {
+            if (confirmed && this.morphs.getSelected() == morph)
+            {
+                this.removeSelected(morph);
+            }
+        }));
+    }
+
+    private void removeSelected(AbstractMorph morph)
+    {
         if (morph != null)
         {
             if (this.morphs.isAcquiredSelected())
@@ -261,8 +281,18 @@ public class GuiSurvivalScreen extends GuiBase
     public void drawScreen(int mouseX, int mouseY, float partialTicks)
     {
         GuiDraw.drawCustomBackground(this.root.area.x, this.root.area.y, this.root.area.w, this.root.area.h);
-        this.sidebar.area.draw(ColorUtils.HALF_BLACK);
-        Gui.drawRect(this.root.area.x, this.root.area.y, this.root.area.ex(), this.root.area.y + 20, 0xcc000000);
+
+        if (GuiTheme.isEnabled())
+        {
+            this.sidebar.area.draw(GuiTheme.NAV);
+            GuiTheme.header(this.root.area.x, this.root.area.y, this.root.area.ex(), this.root.area.y + 20);
+        }
+        else
+        {
+            this.sidebar.area.draw(ColorUtils.HALF_BLACK);
+            Gui.drawRect(this.root.area.x, this.root.area.y, this.root.area.ex(), this.root.area.y + 20, 0xcc000000);
+        }
+
         this.context.font.drawStringWithShadow(I18n.format("metamorph.gui.survival.title"), this.root.area.x + 6, this.root.area.y + 10 - this.context.font.FONT_HEIGHT / 2, 0xffffff);
 
         super.drawScreen(mouseX, mouseY, partialTicks);

@@ -1,5 +1,8 @@
 package mchorse.metamorph.api;
 
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraft.client.renderer.BufferBuilder;
+import java.lang.reflect.Field;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
@@ -139,16 +142,36 @@ public class MorphUtils
         }
         finally
         {
-            try
-            {
-                Tessellator.getInstance().getBuffer().finishDrawing();
-                System.err.println("Unfinished builder comes from class: " + morph.getClass().getName());
-            }
-            catch (IllegalStateException ex)
-            {}
+            finishBuilder(morph);
         }
 
         return false;
+    }
+
+    /**
+     * Finish the buffer if a morph crashed or forgot to do so in the middle of drawing.
+     *
+     * {@link BufferBuilder#finishDrawing()} throws an exception when nothing is being drawn,
+     * i.e. almost always, so it's checked first as this method runs for every morph and
+     * body part every frame.
+     */
+    @SideOnly(Side.CLIENT)
+    private static void finishBuilder(AbstractMorph morph)
+    {
+        BufferBuilder builder = Tessellator.getInstance().getBuffer();
+
+        if (!BuilderState.isDrawing(builder))
+        {
+            return;
+        }
+
+        try
+        {
+            builder.finishDrawing();
+            System.err.println("Unfinished builder comes from class: " + morph.getClass().getName());
+        }
+        catch (IllegalStateException ex)
+        {}
     }
 
     /**
@@ -177,13 +200,7 @@ public class MorphUtils
         finally
         {
             isRenderingOnScreen = false;
-            try
-            {
-                Tessellator.getInstance().getBuffer().finishDrawing();
-                System.err.println("Unfinished builder comes from class: " + morph.getClass().getName());
-            }
-            catch (IllegalStateException ex)
-            {}
+            finishBuilder(morph);
         }
 
         return false;
@@ -327,5 +344,38 @@ public class MorphUtils
         }
 
         return false;
+    }
+
+    /**
+     * Access to the private isDrawing field of the vertex buffer
+     */
+    @SideOnly(Side.CLIENT)
+    private static class BuilderState
+    {
+        private static final Field DRAWING = find();
+
+        private static Field find()
+        {
+            try
+            {
+                return ReflectionHelper.findField(BufferBuilder.class, "field_179010_r", "isDrawing");
+            }
+            catch (RuntimeException e)
+            {
+                return null;
+            }
+        }
+
+        private static boolean isDrawing(BufferBuilder builder)
+        {
+            try
+            {
+                return DRAWING == null || DRAWING.getBoolean(builder);
+            }
+            catch (IllegalAccessException e)
+            {
+                return true;
+            }
+        }
     }
 }

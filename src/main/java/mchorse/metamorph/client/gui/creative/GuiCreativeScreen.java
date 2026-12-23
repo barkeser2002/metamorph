@@ -1,5 +1,8 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.metamorph.capabilities.morphing.IMorphing;
+import mchorse.mclib.client.gui.utils.GuiTheme;
+import net.minecraft.client.resources.I18n;
 import mchorse.mclib.client.gui.framework.GuiBase;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiButtonElement;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiIconElement;
@@ -78,7 +81,10 @@ public class GuiCreativeScreen extends GuiBase
         });
         this.close = new GuiButtonElement(mc, IKey.lang("metamorph.gui.close"), (b) -> this.closeScreen());
         this.pane = new GuiCreativeMorphsList(mc, this::setMorph);
-        this.pane.setSelected(Morphing.get(mc.player).getCurrentMorph());
+
+        IMorphing morphing = Morphing.get(mc.player);
+
+        this.pane.setSelected(morphing == null ? null : morphing.getCurrentMorph());
 
         this.morph.flex().relative(this.viewport).set(0, 10, 60, 20).x(1, -200);
         this.acquire.flex().relative(this.morph).set(65, 0, 60, 20);
@@ -88,6 +94,7 @@ public class GuiCreativeScreen extends GuiBase
         this.pane.flex().relative(this.viewport).set(0, 40, 0, 0).w(1, 0).h(1, -40);
         this.selectors.flex().relative(this.viewport).wTo(this.pane.flex()).h(1F);
 
+        this.setMorph(this.pane.getSelected());
         this.root.add(this.pane, this.morph, this.acquire, this.close, this.selectors, this.icon, this.copy);
 
         this.root.keys().register(((LabelTooltip) this.icon.tooltip).label, Keyboard.KEY_S, () -> this.icon.clickItself(this.context)).active(Metamorph.proxy.canEditSelectors()).category(this.pane.exitKey.category);
@@ -104,6 +111,7 @@ public class GuiCreativeScreen extends GuiBase
     private void copyMorphCommand(GuiIconElement button)
     {
         GuiScreen.setClipboardString(GuiMorphSection.getMorphCommand(this.pane.getSelected()));
+        button.tooltip(IKey.lang("metamorph.gui.creative.copied"));
     }
 
     private void toggleEntitySelector(GuiIconElement button)
@@ -127,6 +135,8 @@ public class GuiCreativeScreen extends GuiBase
     {
         this.selectors.setMorph(morph);
         this.copy.setVisible(morph != null);
+        this.morph.setEnabled(morph != null);
+        this.acquire.setEnabled(morph != null);
     }
 
     @Override
@@ -142,7 +152,16 @@ public class GuiCreativeScreen extends GuiBase
     {
         /* Draw panel backgrounds */
         GuiDraw.drawCustomBackground(0, 0, this.width, this.height);
-        Gui.drawRect(this.pane.area.x, 0, this.width, 40, 0xaa000000);
+
+        if (GuiTheme.isEnabled())
+        {
+            GuiTheme.header(this.pane.area.x, 0, this.width, 40);
+            this.fontRenderer.drawStringWithShadow(I18n.format("metamorph.gui.creative.title"), this.pane.area.x + 12, 16, GuiTheme.TEXT);
+        }
+        else
+        {
+            Gui.drawRect(this.pane.area.x, 0, this.width, 40, 0xaa000000);
+        }
 
         super.drawScreen(mouseX, mouseY, partialTicks);
     }

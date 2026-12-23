@@ -1,5 +1,6 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
 import mchorse.mclib.client.gui.framework.GuiBase;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiButtonElement;
 import mchorse.mclib.client.gui.framework.elements.utils.GuiContext;
@@ -45,6 +46,7 @@ public class GuiCreativeMorphsMenu extends GuiCreativeMorphsList
         });
 
         this.close = new GuiButtonElement(mc, IKey.str("X"), (b) -> this.exit());
+        this.close.tooltip(IKey.lang("metamorph.gui.close"));
 
         this.acquire.flex().w(60);
         this.close.flex().w(20);
@@ -128,7 +130,7 @@ public class GuiCreativeMorphsMenu extends GuiCreativeMorphsList
 
         if (!this.menu)
         {
-            Gui.drawRect(this.area.x, this.area.y, this.area.ex(), this.area.ey(), 0xaa000000);
+            Gui.drawRect(this.area.x, this.area.y, this.area.ex(), this.area.ey(), GuiTheme.pick(GuiTheme.BACKGROUND, 0xaa000000));
         }
 
         super.draw(context);

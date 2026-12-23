@@ -246,10 +246,16 @@ public class BodyPart implements ITransformationObject
 
     protected void drawAxis()
     {
+        /* Searching through the whole GUI is needed only for the editor's preview */
+        if (!GuiModelRenderer.isRendering())
+        {
+            return;
+        }
+
         List<GuiBodyPartEditor> childList = GuiBase.getCurrentChildren(GuiBodyPartEditor.class);
 
         /* Draw axis point for body part renderer */
-        if (GuiModelRenderer.isRendering() && childList != null && childList.get(0).isSelected(this))
+        if (childList != null && childList.get(0).isSelected(this))
         {
             GlStateManager.pushMatrix();
 

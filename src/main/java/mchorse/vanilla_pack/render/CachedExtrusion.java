@@ -1,5 +1,6 @@
 package mchorse.vanilla_pack.render;
 
+import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -20,41 +21,79 @@ public class CachedExtrusion
     private int vertices;
     private int vbo;
     private ByteBuffer buffer;
+    private float[] data;
 
     public CachedExtrusion(ResourceLocation texture, int w, int h)
     {
         this.texture = texture;
-        this.buffer = BufferUtils.createByteBuffer(w * h * BYTES_PER_QUAD);
-
-        this.vbo = GL15.glGenBuffers();
+        this.data = new float[Math.min(w * h, 1024) * BYTES_PER_QUAD / 4];
     }
 
     public void addVertex(float x, float y, float z, float nx, float ny, float nz, float u, float v)
     {
-        this.buffer.putFloat(x);
-        this.buffer.putFloat(y);
-        this.buffer.putFloat(z);
+        int i = this.vertices * BYTES_PER_VERTEX / 4;
 
-        this.buffer.putFloat(nx);
-        this.buffer.putFloat(ny);
-        this.buffer.putFloat(nz);
+        if (i + BYTES_PER_VERTEX / 4 > this.data.length)
+        {
+            this.data = Arrays.copyOf(this.data, this.data.length * 2);
+        }
 
-        this.buffer.putFloat(u);
-        this.buffer.putFloat(v);
+        this.data[i] = x;
+        this.data[i + 1] = y;
+        this.data[i + 2] = z;
+
+        this.data[i + 3] = nx;
+        this.data[i + 4] = ny;
+        this.data[i + 5] = nz;
+
+        this.data[i + 6] = u;
+        this.data[i + 7] = v;
 
         this.vertices += 1;
     }
 
+    /**
+     * Upload the vertices to the video memory
+     *
+     * Off-heap memory is allocated only here, with the exact size, and it isn't kept
+     * afterwards. It used to be reserved for the worst case and stay there until the exit.
+     */
     public void flush()
     {
-        this.buffer.flip();
+        this.buffer = BufferUtils.createByteBuffer(this.vertices * BYTES_PER_VERTEX);
+        this.buffer.asFloatBuffer().put(this.data, 0, this.vertices * BYTES_PER_VERTEX / 4);
+
+        this.vbo = GL15.glGenBuffers();
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, this.vbo);
-        GL15.glBufferData(GL15.GL_ARRAY_BUFFER, this.buffer, GL15.GL_DYNAMIC_DRAW);
+        GL15.glBufferData(GL15.GL_ARRAY_BUFFER, this.buffer, GL15.GL_STATIC_DRAW);
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+
+        this.buffer = null;
+        this.data = null;
+    }
+
+    /**
+     * Free the video memory
+     */
+    public void delete()
+    {
+        if (this.vbo != 0)
+        {
+            GL15.glDeleteBuffers(this.vbo);
+
+            this.vbo = 0;
+            this.vertices = 0;
+        }
     }
 
     public void render()
     {
+        if (this.vbo == 0)
+        {
+            return;
+        }
+
         GlStateManager.disableCull();
 
         Minecraft.getMinecraft().renderEngine.bindTexture(this.texture);

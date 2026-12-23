@@ -1,5 +1,7 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
+import net.minecraft.client.resources.I18n;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiButtonElement;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiToggleElement;
@@ -164,7 +166,7 @@ public class GuiSelectorEditor extends GuiElement
             int current = this.selectors.current.get(0);
 
             EntityModelHandler.selectors.remove(current);
-            this.selectors.setIndex(current - 1);
+            this.selectors.setIndex(Math.max(current - 1, 0));
             this.fillData(this.selectors.getCurrent());
             this.selectors.update();
             this.timer.mark();
@@ -218,13 +220,13 @@ public class GuiSelectorEditor extends GuiElement
             ClientProxy.models.saveSelectors();
         }
 
-        this.area.draw(0xaa000000);
+        this.area.draw(GuiTheme.pick(GuiTheme.PANEL, 0xaa000000));
 
         super.draw(context);
 
         if (this.selectors.getList().isEmpty())
         {
-            this.drawCenteredString(this.font, "Right click here...", this.selectors.area.mx(), this.selectors.area.my(), 0x888888);
+            this.drawCenteredString(this.font, I18n.format("metamorph.gui.selectors.empty"), this.selectors.area.mx(), this.selectors.area.my(), 0x888888);
         }
     }
 

@@ -1,5 +1,9 @@
 package mchorse.vanilla_pack.morphs;
 
+import java.util.Objects;
+import java.util.Map;
+import java.util.Locale;
+import java.util.LinkedHashMap;
 import com.mojang.authlib.GameProfile;
 
 import mchorse.metamorph.api.morphs.AbstractMorph;
@@ -27,9 +31,57 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class PlayerMorph extends EntityMorph
 {
     /**
+     * For how long a looked up profile is used, 30 minutes
+     */
+    private static final long PROFILE_LIFETIME = 30 * 60 * 1000;
+
+    /**
      * Player's profile 
      */
     public GameProfile profile;
+
+    /**
+     * Recently looked up profiles
+     */
+    private static final Map<String, CachedProfile> PROFILES = new LinkedHashMap<String, CachedProfile>(16, 0.75F, true)
+    {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, CachedProfile> eldest)
+        {
+            return this.size() > 256;
+        }
+    };
+
+    /**
+     * Get a profile with the skin by username
+     *
+     * The lookup is a blocking web request when the player doesn't have a Mojang account, vanilla
+     * repeats it every time, and morphs may be read from NBT many times per second.
+     */
+    private static GameProfile findProfile(String username)
+    {
+        String key = username.toLowerCase(Locale.ROOT);
+        long now = System.currentTimeMillis();
+
+        synchronized (PROFILES)
+        {
+            CachedProfile cached = PROFILES.get(key);
+
+            if (cached != null && now - cached.time < PROFILE_LIFETIME)
+            {
+                return cached.profile;
+            }
+        }
+
+        GameProfile profile = TileEntitySkull.updateGameprofile(new GameProfile(null, username));
+
+        synchronized (PROFILES)
+        {
+            PROFILES.put(key, new CachedProfile(profile, System.currentTimeMillis()));
+        }
+
+        return profile;
+    }
 
     public PlayerMorph()
     {
@@ -45,8 +97,7 @@ public class PlayerMorph extends EntityMorph
 
     public void setProfile(String username)
     {
-        this.profile = new GameProfile(null, username);
-        this.profile = TileEntitySkull.updateGameprofile(this.profile);
+        this.profile = username == null || username.isEmpty() ? null : findProfile(username);
     }
 
     /**
@@ -56,6 +107,11 @@ public class PlayerMorph extends EntityMorph
     public void setupEntity(World world)
     {
         EntityLivingBase created = null;
+
+        if (this.profile == null)
+        {
+            this.profile = new GameProfile(null, "Player");
+        }
 
         if (world.isRemote)
         {
@@ -193,7 +249,7 @@ public class PlayerMorph extends EntityMorph
         {
             PlayerMorph morph = (PlayerMorph) obj;
 
-            result = result && morph.profile.equals(this.profile);
+            result = result && Objects.equals(morph.profile, this.profile);
         }
 
         return result;
@@ -233,6 +289,18 @@ public class PlayerMorph extends EntityMorph
 
             NBTUtil.writeGameProfile(profileTag, this.profile);
             tag.setTag("PlayerProfile", profileTag);
+        }
+    }
+
+    private static class CachedProfile
+    {
+        public final GameProfile profile;
+        public final long time;
+
+        public CachedProfile(GameProfile profile, long time)
+        {
+            this.profile = profile;
+            this.time = time;
         }
     }
 

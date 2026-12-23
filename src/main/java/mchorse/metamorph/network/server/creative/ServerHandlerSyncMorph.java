@@ -1,5 +1,6 @@
 package mchorse.metamorph.network.server.creative;
 
+import mchorse.metamorph.Metamorph;
 import mchorse.mclib.network.ServerMessageHandler;
 import mchorse.metamorph.capabilities.morphing.IMorphing;
 import mchorse.metamorph.capabilities.morphing.Morphing;
@@ -13,7 +14,14 @@ public class ServerHandlerSyncMorph extends ServerMessageHandler<PacketSyncMorph
     {
         IMorphing cap = Morphing.get(player);
 
-        if (cap != null && message.morph != null)
+        /* It replaces an acquired morph with any other morph, so the same permission is
+         * needed as for the menu which sends this packet */
+        if (cap == null || message.morph == null || !Metamorph.proxy.canUse(player))
+        {
+            return;
+        }
+
+        if (message.index >= 0 && message.index < cap.getAcquiredMorphs().size())
         {
             cap.getAcquiredMorphs().set(message.index, message.morph);
         }
