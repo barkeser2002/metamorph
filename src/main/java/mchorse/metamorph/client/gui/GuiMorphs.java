@@ -1,5 +1,6 @@
 package mchorse.metamorph.client.gui;
 
+import net.minecraft.client.resources.I18n;
 import mchorse.mclib.client.gui.framework.elements.GuiScrollElement;
 import mchorse.mclib.client.gui.framework.elements.utils.GuiContext;
 import mchorse.mclib.client.gui.utils.keys.IKey;
@@ -47,16 +48,41 @@ public class GuiMorphs extends GuiScrollElement
     {
         if (this.selected == null || this.selected.morph == null)
         {
-            x = 0;
-            y = 0;
+            /* Find the first morph which is on the screen */
+            for (GuiMorphSection section : this.sections)
+            {
+                for (MorphCategory category : section.section.categories)
+                {
+                    if (section.section.hidden || category.isHidden() || this.isCategoryEmpty(section, category))
+                    {
+                        continue;
+                    }
 
-            this.selected = this.sections.get(0);
-            this.selected.category = this.selected.section.categories.get(0);
-            this.x = this.y = 0;
+                    this.resetSelected();
+                    this.x = this.y = 0;
+                    this.selected = section;
+                    this.selected.category = category;
+                    this.selected.pick(this.selected.getMorphAt(this), category);
+                    this.scrollTo();
+
+                    return;
+                }
+            }
+
+            return;
         }
         else
         {
             this.selected.calculateXY(this);
+        }
+
+        /* The category might have been removed or filtered out since it was selected */
+        if (this.selected.category == null || !this.selected.section.categories.contains(this.selected.category))
+        {
+            this.resetSelected();
+            this.pickMorph(0, 0);
+
+            return;
         }
 
         int ox = this.x;
@@ -139,6 +165,40 @@ public class GuiMorphs extends GuiScrollElement
         this.selected.morph = this.getFirstMorph(ox, y);
         this.selected.pick(this.selected.morph, this.selected.category);
         this.scrollTo();
+    }
+
+    /**
+     * Whether nothing matches the search (or there are no favorites)
+     */
+    public boolean isNothingFound()
+    {
+        boolean filtered = false;
+
+        for (GuiMorphSection section : this.sections)
+        {
+            filtered = filtered || !section.noFilter();
+
+            for (MorphCategory category : section.section.categories)
+            {
+                if (section.getMorphsSize(category) > 0)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return filtered;
+    }
+
+    @Override
+    protected void postDraw(GuiContext context)
+    {
+        super.postDraw(context);
+
+        if (this.isNothingFound())
+        {
+            this.drawCenteredString(this.font, I18n.format("mclib.gui.no_results"), this.area.mx(), this.scroll.scroll + this.area.my(), 0x96a0af);
+        }
     }
 
     private boolean isFirstCategory(GuiMorphSection section)

@@ -1,104 +1,107 @@
-buildscript 
-{
+import org.apache.tools.ant.filters.ReplaceTokens
+
+buildscript {
     repositories {
-        jcenter()
-        maven { url = "http://files.minecraftforge.net/maven" }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+        gradlePluginPortal()
     }
-    
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.77'
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'net.minecraftforge.gradle'
 
-if (project.hasProperty("dev")) 
-{
-    version += "-dev" + dev
-}
+/* The version compiled into the mod; the jar name also gets the Minecraft version. */
+def modVersion = version
 
 group = "mchorse.metamorph"
 archivesBaseName = "metamorph"
+version = "${modVersion}-${mc_version}"
 sourceCompatibility = targetCompatibility = "1.8"
 
-compileJava 
-{
-    sourceCompatibility = targetCompatibility = "1.8"
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
 }
 
-/* Minecraft configuration */
+minecraft {
+    mappings channel: "snapshot", version: "${mappings_version}"
 
-minecraft 
-{
-    version = "${mc_version}-${forge_version}"
-    runDir = "run"
-    mappings = snapshot
-    
-    clientJvmArgs = ["-Xmx1G"]
-    serverJvmArgs = ["-Xmx1G"]
-    
-    replace "%VERSION%", project.version
-    replace "%MCLIB%", project.mclib
-}
+    runs {
+        client {
+            workingDirectory project.file("run")
+            jvmArg "-Xmx2G"
+        }
 
-dependencies 
-{
-	compile files("run/libs/mclib-${mclib}-${project.minecraft.version}-dev.jar")
-}
-
-eclipse
-{
-    classpath
-    {
-        file
-        {
-            whenMerged
-            { classpath -> 
-                def ver = project.minecraft.version
-                /* Fucking gradle 2.14 doesn't have fileReference() method,
-                 * screw you piece of shit */
-                def getMeReference = { File file ->
-                	return [
-                		getFile: { return file },
-                		getPath: { return file.getAbsolutePath() },
-                		getJarURL: { return file.getAbsolutePath() },
-                		isRelativeToPathVariable: { return false }
-                	] as org.gradle.plugins.ide.eclipse.model.FileReference
-                }
-                
-                def lib = entries.find { it.path.contains "mclib-${mclib}" } 
-                lib.sourcePath = getMeReference(file("run/libs/mclib-${mclib}-${ver}-sources.jar"))
-            }
+        server {
+            workingDirectory project.file("run")
+            jvmArg "-Xmx2G"
         }
     }
 }
 
-processResources
-{
-    inputs.property "version", project.version
-    inputs.property "mcversion", project.minecraft.version
+/* Our own mods are taken from their GitHub releases. A jar with the same name in
+ * run/libs wins, so unreleased versions can be tested together. */
+def modJar = { String name, String modVer ->
+    def local = file("run/libs/${name}-${modVer}-${mc_version}-dev.jar")
 
-    project.version += "-" + project.minecraft.version
-    
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-                
-        expand 'version':project.version, 'mcversion':project.minecraft.version
-    }
+    return local.exists() ? files(local) : "${mod_owner}:${name}:${modVer}"
+}
 
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
+repositories {
+    ivy {
+        url "https://github.com/"
+        patternLayout {
+            artifact "[organisation]/[module]/releases/download/[revision]/[module]-[revision]-${mc_version}-dev.[ext]"
+        }
+        metadataSources { artifact() }
+        content { includeGroup "${mod_owner}" }
     }
 }
 
+dependencies {
+    minecraft "net.minecraftforge:forge:${mc_version}-${forge_version}"
+    implementation modJar("mclib", mclib)
+
+    testImplementation "junit:junit:4.13.2"
+}
+
+/* Replaces the %TOKENS% in the sources before they are compiled */
+task processSource(type: Sync) {
+    def replacements = ["VERSION": modVersion, "MCLIB": mclib]
+
+    inputs.properties(replacements)
+    from sourceSets.main.java
+    into "${buildDir}/processedSource"
+    filteringCharset = "UTF-8"
+    filter(ReplaceTokens, tokens: replacements, beginToken: "%", endToken: "%")
+}
+
+compileJava {
+    source = processSource.outputs
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mcversion", mc_version
+
+    filesMatching("mcmod.info") {
+        expand "version": project.version, "mcversion": mc_version
+    }
+}
+
+jar.finalizedBy("reobfJar")
+
+/* Jar with readable names, other mods compile against this one */
 task deobfJar(type: Jar) {
     from sourceSets.main.output
-    classifier = 'dev'
+    archiveClassifier = "dev"
 }
 
 task sourcesJar(type: Jar) {
     from sourceSets.main.allJava
-    classifier = 'sources'
+    archiveClassifier = "sources"
 }
 
 artifacts {

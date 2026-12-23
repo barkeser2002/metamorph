@@ -1,5 +1,6 @@
 package mchorse.metamorph.client.gui.editor;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
 import mchorse.mclib.client.gui.framework.GuiBase;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.GuiModelRenderer;
@@ -110,7 +111,11 @@ public class GuiAbstractMorph<T extends AbstractMorph> extends GuiPanelBase<GuiM
         }
 
         super.setPanel(panel);
-        panel.startEditing();
+
+        if (panel != null)
+        {
+            panel.startEditing();
+        }
     }
 
     public boolean canEdit(AbstractMorph morph)
@@ -183,7 +188,7 @@ public class GuiAbstractMorph<T extends AbstractMorph> extends GuiPanelBase<GuiM
         List<GuiElement> elements = new ArrayList<GuiElement>();
         GuiTextElement displayName = new GuiTextElement(mc, (name) ->
         {
-            morphs.getSelected().displayName = name;
+            morph.displayName = name;
             morphs.markDirty();
         });
 
@@ -230,7 +235,7 @@ public class GuiAbstractMorph<T extends AbstractMorph> extends GuiPanelBase<GuiM
     @Override
     protected void drawBackground(GuiContext context, int x, int y, int w, int h)
     {
-        Gui.drawRect(x, y, x + w, y + h, 0xee000000);
+        Gui.drawRect(x, y, x + w, y + h, GuiTheme.pick(GuiTheme.NAV, 0xee000000));
     }
 
     /* Saving and restoring the store */

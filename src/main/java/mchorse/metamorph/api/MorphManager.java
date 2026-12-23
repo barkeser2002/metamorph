@@ -97,7 +97,13 @@ public class MorphManager
         if (section != null && world != null)
         {
             section.reset();
-            section.update(world);
+
+            /* On the client, morphs are created when a morph menu gets opened. Doing it here
+             * would create every registered mob each time the player joins a server */
+            if (!world.isRemote)
+            {
+                section.update(world);
+            }
         }
     }
 

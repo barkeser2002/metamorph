@@ -1,0 +1,248 @@
+#PARSE_ESCAPES
+
+entity.metamorph.Morph.name=Morph
+
+# Keyboard bindings strings
+key.metamorph=Metamorph
+key.metamorph.action=Yeteneği kullan
+key.metamorph.creative_menu=Yaratıcı morph menüsünü aç
+key.metamorph.selector_menu=Varlık seçici menüsünü aç
+key.metamorph.survival_menu=Hayatta kalma morph menüsünü aç
+key.metamorph.demorph=Eski haline dön (morph'tan çık)
+
+# GUI
+metamorph.gui.body_parts.pick=Morph seç
+metamorph.gui.body_parts.use_target=Hedefi kullan
+metamorph.gui.body_parts.enabled=Etkin
+metamorph.gui.body_parts.animate=Canlandır
+metamorph.gui.body_parts.animate_tooltip=Ana morph canlandırılırken gövde parçasının dönüşümleri de canlandırılır
+metamorph.gui.body_parts.parts=Gövde parçaları
+metamorph.gui.body_parts.limbs=Uzuvlar
+metamorph.gui.body_parts.open=Gövde parçalarını aç
+metamorph.gui.body_parts.add_tooltip=Yeni gövde parçası ekle...
+metamorph.gui.body_parts.dupe_tooltip=Seçili gövde parçasını çoğalt...
+metamorph.gui.body_parts.remove_tooltip=Seçili gövde parçasını sil...
+metamorph.gui.body_parts.copy_tooltip=Bütün gövde parçalarını kopyala...
+metamorph.gui.body_parts.paste_tooltip=Kopyalanan gövde parçalarını yapıştır...
+metamorph.gui.body_parts.keys.select_prev=Önceki gövde parçasını seç
+metamorph.gui.body_parts.keys.select_next=Sonraki gövde parçasını seç
+metamorph.gui.body_parts.context.copy=Gövde parçasını kopyala
+metamorph.gui.body_parts.context.paste=Kopyalanan gövde parçasını yapıştır
+
+metamorph.gui.add=Ekle
+metamorph.gui.remove=Sil
+metamorph.gui.morph=Dönüş
+metamorph.gui.acquire=Edin
+metamorph.gui.acquired=Edinildi
+metamorph.gui.close=Kapat
+metamorph.gui.search=Morph ara...
+metamorph.gui.no_morph=Morph seçilmedi...
+metamorph.gui.morph_render_error=Bu morph çizilirken hata oluştu
+
+metamorph.gui.selectors.title=Varlık seçiciler
+metamorph.gui.selectors.tooltip=Bu özellikle belirli isimdeki ya da türdeki varlıklara morph verebilirsin...
+metamorph.gui.selectors.add=Seçici ekle
+metamorph.gui.selectors.remove=Seçiciyi sil
+metamorph.gui.selectors.name=İsim
+metamorph.gui.selectors.type=Tür
+metamorph.gui.selectors.match=Eşleşen NBT
+metamorph.gui.selectors.match_tooltip=Varlığın NBT etiketiyle kısmen eşleşmesi gereken NBT etiketi
+metamorph.gui.selectors.empty=Eklemek için sağ tıkla...
+metamorph.gui.selectors.enabled=Etkin
+
+metamorph.gui.morphs.keys.category=Morph gezinme
+metamorph.gui.morphs.keys.up=Üstteki morph'u seç
+metamorph.gui.morphs.keys.down=Alttaki morph'u seç
+metamorph.gui.morphs.keys.right=Sağdaki morph'u seç
+metamorph.gui.morphs.keys.left=Soldaki morph'u seç
+
+metamorph.gui.creative.command=Seçili morph'un /morph komutunu kopyala
+metamorph.gui.creative.title=Yaratıcı morph menüsü
+metamorph.gui.creative.copied=Panoya kopyalandı!
+metamorph.gui.creative.no_presets=Bu morph için hazır ayar yok...
+metamorph.gui.creative.edit=Düzenle
+metamorph.gui.creative.pick=Seç
+metamorph.gui.creative.quick=Hızlı düzenle
+metamorph.gui.creative.presets=Hazır ayarlar
+metamorph.gui.creative.random=Rastgele hazır ayar
+metamorph.gui.creative.keys.category=Yaratıcı morph menüsü
+metamorph.gui.creative.keys.exit=Morph düzenleyiciden çık
+metamorph.gui.creative.keys.edit=Seçili morph'u düzenle
+metamorph.gui.creative.keys.focus=Arama kutusuna geç
+metamorph.gui.creative.keys.quick=Hızlı düzenleme menüsünü aç/kapat
+metamorph.gui.creative.keys.acquire=Seçili morph'u edin
+metamorph.gui.creative.keys.morph=Seçili morph'a dönüş
+metamorph.gui.creative.context.add_global=Genel morph'lara ekle...
+metamorph.gui.creative.context.edit=Morph'u düzenle...
+metamorph.gui.creative.context.add_category=Yeni kategori ekle
+metamorph.gui.creative.context.rename_category=Kategoriyi yeniden adlandır
+metamorph.gui.creative.context.rename_category_modal=Kategori için yeni bir isim yaz...
+metamorph.gui.creative.context.remove_category=Kategoriyi sil
+metamorph.gui.creative.context.remove_morph_modal=Bu morph'u silmek istediğine emin misin? Geri getirilemez...
+metamorph.gui.creative.context.remove_category_modal=Bu morph kategorisini silmek istediğine emin misin? Geri getirilemez...
+metamorph.gui.creative.context.clear_category=Bütün morph'ları sil
+metamorph.gui.creative.context.clear_category_modal=Bu kategorideki bütün morph'ları silmek istediğine emin misin? Geri getirilemez...
+metamorph.gui.creative.context.to_recent=Son kullanılanlara kopyala
+metamorph.gui.creative.context.remove_morph=Morph'u sil
+metamorph.gui.creative.context.copy_command=/morph komutunu kopyala
+metamorph.gui.creative.context.copy=NBT'yi kopyala
+metamorph.gui.creative.context.paste=NBT'yi yapıştır
+metamorph.gui.creative.context.paste_modal=Morph'un NBT etiketini yapıştır ya da yaz...
+
+metamorph.gui.survival.title=Morph'larım
+metamorph.gui.survival.keybind_tooltip=Bu alanda bir tuş atayabilirsin. Tuşa bu menüde ya da oyunda basınca bu morph'a dönüşürsün
+metamorph.gui.survival.only_favorites=Yalnız favoriler
+metamorph.gui.survival.favorite=Favori
+metamorph.gui.survival.keys.category=Hayatta kalma morph menüsü
+metamorph.gui.survival.keys.toggle_favorites=Yalnız favorileri göster/gizle
+metamorph.gui.survival.keys.focus_keybind=Tuş atama alanına geç
+
+metamorph.gui.editor.entity=Varlık özellikleri
+metamorph.gui.editor.settings=Morph ayarları
+metamorph.gui.editor.keybind=Tuş
+metamorph.gui.editor.keybind_tooltip=Buradan tuş atarsan, oyunda ya da morph menüsünde o tuşa basınca bu morph'a dönüşürsün
+metamorph.gui.editor.display_name=Görünen isim
+metamorph.gui.editor.health=Can
+metamorph.gui.editor.speed=Hız
+metamorph.gui.editor.abilities=Yetenekler
+metamorph.gui.editor.abilities_tooltip=Birden çok yetenek seçmek için listede Shift + tıkla
+metamorph.gui.editor.attack=Saldırı
+metamorph.gui.editor.action=Eylem
+metamorph.gui.editor.reset=Sıfırla
+metamorph.gui.editor.item_morph=Eşya
+metamorph.gui.editor.scale=Varlık ölçeği
+metamorph.gui.editor.texture=Doku seç...
+metamorph.gui.editor.texture_tooltip=Bazı varlıklar özel yöntemle çizildiği için bu özellik hepsinde çalışmaz
+metamorph.gui.editor.keys.category=Morph düzenleyici tuşları
+metamorph.gui.editor.keys.cycle=Morph panelleri arasında geç
+metamorph.gui.creative.keys.onionskin=Soğan zarını aç/kapat
+metamorph.gui.editor.shadow.all=Hepsini çiz
+metamorph.gui.editor.shadow.noshadow=Gölgesiz
+metamorph.gui.editor.shadow.onlyshadow=Yalnız gölge
+metamorph.gui.editor.betterlights_shadow=Gölge
+
+metamorph.gui.editor.hitbox.enabled=Özel çarpışma kutusu
+metamorph.gui.editor.hitbox.size=Boyut
+metamorph.gui.editor.hitbox.width=Kutu genişliği
+metamorph.gui.editor.hitbox.height=Kutu yüksekliği
+metamorph.gui.editor.hitbox.sneaking_height=Eğilirken kutu yüksekliği
+metamorph.gui.editor.hitbox.eye=Göz konumu
+metamorph.gui.editor.hitbox.eye_tooltip=Gözün yüksekliğe oranı: 0 kutunun altı, 1 kutunun üstü
+
+metamorph.gui.label.label=Yazı
+metamorph.gui.label.max_width=En fazla genişlik
+metamorph.gui.label.anchor=Hizalama
+metamorph.gui.label.color=Yazı rengi
+metamorph.gui.label.shadow=Gölge
+metamorph.gui.label.shadow_offset=Gölge uzaklığı
+metamorph.gui.label.shadow_color=Gölge rengi
+metamorph.gui.label.lighting=Işıklandırma
+metamorph.gui.label.lighting_tooltip=Kapalıyken ortam ışığı uygulanmaz, karanlıkta parlar. Bloom efektli shader paketlerinde neon tabela gibi görünür
+metamorph.gui.label.background=Arka plan
+metamorph.gui.label.billboard=Oyuncuya bak
+
+metamorph.gui.item.animation=Animasyon
+metamorph.gui.item.item_from_equipment=Ekipmandan al
+metamorph.gui.item.transform.none=Yok
+metamorph.gui.item.transform.third_person_left_hand=Sol el (3. şahıs)
+metamorph.gui.item.transform.third_person_right_hand=Sağ el (3. şahıs)
+metamorph.gui.item.transform.first_person_left_hand=Sol el (1. şahıs)
+metamorph.gui.item.transform.first_person_right_hand=Sağ el (1. şahıs)
+metamorph.gui.item.transform.head=Kafada
+metamorph.gui.item.transform.gui=Envanter
+metamorph.gui.item.transform.ground=Yerde
+metamorph.gui.item.transform.fixed=Eşya çerçevesi
+metamorph.gui.item.equipment_slot.mainhand=Ana el
+metamorph.gui.item.equipment_slot.offhand=İkinci el
+metamorph.gui.item.equipment_slot.feet=Ayak
+metamorph.gui.item.equipment_slot.legs=Bacak
+metamorph.gui.item.equipment_slot.chest=Gövde
+metamorph.gui.item.equipment_slot.head=Kafa
+
+metamorph.gui.edit=Düzenle
+metamorph.gui.panels.nbt_data=NBT verisi
+metamorph.gui.panels.username=Kullanıcı adı
+metamorph.gui.panels.updating=Güncelleniyor...
+
+metamorph.gui.animation.animates=Canlandır
+metamorph.gui.animation.ignored=Yok say
+metamorph.gui.animation.animation_duration=Süre
+metamorph.gui.animation.pick_interpolation=Geçiş seç
+
+metamorph.gui.status.tight_space=Burada dönüşmek için yeterli yer yok
+
+# Config
+metamorph.config.title=Metamorph
+
+metamorph.config.acquiring.title=Morph edinme
+metamorph.config.acquiring.tooltip=Morph edinme yollarıyla ilgili bütün ayarlar
+
+metamorph.config.acquiring.prevent_ghosts=Hayaleti engelle
+metamorph.config.comments.acquiring.prevent_ghosts=Oyuncu öldürdüğü canlının morph'una zaten sahipse hayalet çıkmasını engeller
+metamorph.config.acquiring.prevent_kill_acquire=Öldürerek edinmeyi engelle
+metamorph.config.comments.acquiring.prevent_kill_acquire=Canlıları öldürerek morph edinmeyi engeller
+metamorph.config.acquiring.acquire_immediately=Morph'u hemen edin
+metamorph.config.comments.acquiring.acquire_immediately=Canlı öldürülünce hayalet çıkmaz, morph hemen edinilir
+
+metamorph.config.morphs.title=Morph'lar
+metamorph.config.morphs.tooltip=Dönüşme ve morph ayarlarının tamamı
+
+metamorph.config.morphs.keep_morphs=Ölünce morph'ları koru
+metamorph.config.comments.morphs.keep_morphs=Oyuncu ölünce morph'ları kaybolmaz
+metamorph.config.morphs.disable_pov=Bakış yüksekliğini değiştirme
+metamorph.config.comments.morphs.disable_pov=Morph'un göz yüksekliğini uygulamaz. MorePlayerModels ile uyum için
+metamorph.config.morphs.disable_health=Canı değiştirme
+metamorph.config.comments.morphs.disable_health=Morph'un can değerini uygulamaz. Tough as Nails ile uyum için
+metamorph.config.morphs.disable_morph_animation=Dönüşme animasyonunu kapat
+metamorph.config.comments.morphs.disable_morph_animation=Dönüşürken oynayan animasyonu kapatır
+metamorph.config.morphs.disable_morph_disguise=Düşman kılığını kapat
+metamorph.config.comments.morphs.disable_morph_disguise="Düşman" morph'larının canavarlardan saldırı almama özelliğini kapatır
+metamorph.config.morphs.disable_first_person_hand=Birinci şahıs elini gizle
+metamorph.config.comments.morphs.disable_first_person_hand=Birinci şahıs görünümünde eli hiç çizmez
+metamorph.config.morphs.morph_in_tight_spaces=Dar yerde dönüşmeye izin ver
+metamorph.config.comments.morphs.morph_in_tight_spaces=Boğulmaya ya da duvardan geçmeye yol açsa bile dönüşmeye izin verir
+metamorph.config.morphs.show_morph_idle_sounds=Morph sesleri
+metamorph.config.comments.morphs.show_morph_idle_sounds=Dönüşmüş oyuncular canlının boştaki seslerini çıkarsın mı
+metamorph.config.morphs.pause_gui_in_sp=Morph menülerinde oyunu duraklat
+metamorph.config.comments.morphs.pause_gui_in_sp=Tek oyunculuda morph menüleri açıkken oyun duraklasın mı
+metamorph.config.morphs.max_recent_morphs=En fazla son morph
+metamorph.config.comments.morphs.max_recent_morphs=Menüde tutulacak son kullanılan morph sayısı
+metamorph.config.morphs.allow_morphing_into_category_morphs=Kategori morph'larına dönüşmeye izin ver
+metamorph.config.comments.morphs.allow_morphing_into_category_morphs=Açıkken hayatta kalma modunda da son kullanılan ve özel kategorilerdeki morph'lara dönüşülebilir ve yaratıcı morph menüsü açılabilir
+metamorph.config.morphs.load_entity_morphs=Varlık morph'larını yükle
+metamorph.config.comments.morphs.load_entity_morphs=Varlık morph'ları yaratıcı morph menüsüne yüklensin mi
+metamorph.config.morphs.render_bodypart_axis=Gövde parçası eksenlerini göster
+metamorph.config.comments.morphs.render_bodypart_axis=Açıkken gövde parçası düzenleyicisinde eksenler gösterilir
+
+# OP access config
+op_access.config.metamorph.title=Metamorph
+op_access.config.metamorph.tooltip=Metamorph'un OP yetkisi ayarları
+
+op_access.config.metamorph.entity_selectors=Varlık seçiciler
+op_access.config.comments.metamorph.entity_selectors=OP olmayan oyuncular varlık seçicileri düzenleyebilsin mi?
+
+# Commands
+metamorph.commands.morph=Morph komutu. Oyuncuyu verilen morph'a dönüştürür.\n\n/morph <kullanıcı> [morph_adı] [veri_etiketi]
+metamorph.commands.acquire_morph=Morph edindirme komutu. Verilen morph'u oyuncunun edindiği morph'lara ekler.\n\n/acquire_morph <kullanıcı> <morph_adı> [veri_etiketi]
+metamorph.commands.metamorph=Metamorph sunucu komutu.\n\n/metamorph reload <blacklist|morphs> - kara listeyi ya da morph ayarlarını yeniden yükler
+
+metamorph.error.morph.not_player=%s bir oyuncu değil!
+metamorph.error.morph.nbt=Veri etiketi okunurken hata oluştu:\n%s
+metamorph.error.morph.factory=Verilen veri etiketiyle %2$s morph'una dönüşülemedi
+metamorph.error.acquire=%s adlı morph edinilemedi!
+metamorph.success.morph=%s adlı oyuncu %s morph'una dönüştürüldü!
+metamorph.success.demorph=%s adlı oyuncu eski haline döndü!
+metamorph.success.acquire=%s adlı oyuncu %s morph'unu edindi!
+
+# Morph categories
+morph.category.generic=Sınıflandırılmamış
+morph.category.animal=Hayvanlar
+morph.category.boss=Bosslar
+morph.category.acquired=Morph'ların
+morph.category.hostile=Düşman canlılar
+morph.category.modded=%s morph'ları
+morph.category.recent=Son kullanılanlar
+
+# Morph sections and categories
+morph.section.entity=Varlık morph'ları (Metamorph)
+morph.section.user=Kullanıcı morph'ları

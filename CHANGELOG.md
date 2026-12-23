@@ -1,3 +1,39 @@
+## Metamorph 1.4.1
+
+Bu sürümden itibaren modun bakımı bu depoda yapılıyor. McLib `2.4.4` veya üstü gerekir, istemci ve sunucu aynı sürümde olmalıdır.
+
+**Görünüm**
+
+* Morph menüleri McLib'in Mappet ve Athena UI ile ortak "Athena teması"na geçti
+* Arama sonuç vermeyince, hazır ayar ya da seçici yokken bilgi yazısı gösteriliyor
+* Kategorilerde morph sayısı, düğmelerde ipucu yazıları eklendi
+* Morph silmeden önce onay soruluyor
+* Türkçe dil dosyası eklendi
+
+**Hız**
+
+* Sunucuya girince kayıtlı bütün canlıların istemcide oluşturulması kaldırıldı, menü ilk açıldığında hazırlanıyor
+* Her morph ve gövde parçası çizilirken her karede oluşan hata nesnesi kaldırıldı
+* Oyuncu morph'larında skin sorgusu 30 dakika hatırlanıyor, sunucuyu bekletmiyor
+* Morph paketi, gören her oyuncu için yeniden hazırlanmıyor
+* Menüde arama, her karede bütün isimleri yeniden hesaplamıyor
+
+**Düzeltmeler**
+
+* Boyut değiştirince morph'un kapanması
+* Bir morph'un gövde parçalarının aynı türden gerçek canlılarda görünmesi
+* İç içe morph'larda dokunun ve eğilme durumunun karışması
+* Kaynak paketi değişince eşyaların 3B modellerinin eski dokuda kalması
+* Menüde aramadan sonra yanlış morph'un seçilmesi, ok tuşlarıyla gezinirken eksik satırda takılma
+* Ayarlar panelinde isim ve çarpışma kutusu değişikliklerinin NBT alanına yansımaması
+* Blok morph'una dayanıklılığı değişmiş bir eşya konunca oyunun çökmesi
+* Shader desteklemeyen ekran kartlarında soğan zarının oyunu çökertmesi
+* Morph kazanma bildiriminin FPS'e göre hızlı ya da yavaş kaybolması
+
+**Güvenlik**
+
+* Edinilmiş morph'u değiştiren paket artık menüyle aynı yetkiyi istiyor
+
 ## Metamorph 1.3.1
 
 This update was made by Chryfi.

@@ -47,6 +47,7 @@ metamorph.gui.selectors.name=Name
 metamorph.gui.selectors.type=Type
 metamorph.gui.selectors.match=Matching NBT
 metamorph.gui.selectors.match_tooltip=Here you can specify an NBT tag that has to partially match entity's NBT tag
+metamorph.gui.selectors.empty=Right click here to add...
 metamorph.gui.selectors.enabled=Enabled
 
 metamorph.gui.morphs.keys.category=Morph navigation
@@ -56,6 +57,9 @@ metamorph.gui.morphs.keys.right=Select morph to the right
 metamorph.gui.morphs.keys.left=Select morph to the left
 
 metamorph.gui.creative.command=Copy /morph command for selected morph
+metamorph.gui.creative.title=Creative morph menu
+metamorph.gui.creative.copied=Copied to the clipboard!
+metamorph.gui.creative.no_presets=There are no presets for this morph...
 metamorph.gui.creative.edit=Edit
 metamorph.gui.creative.pick=Pick
 metamorph.gui.creative.quick=Quick edit
@@ -114,7 +118,7 @@ metamorph.gui.editor.keys.cycle=Cycle between morph panels
 metamorph.gui.creative.keys.onionskin=Toggle onion skins
 metamorph.gui.editor.shadow.all=Render all
 metamorph.gui.editor.shadow.noshadow=No shadow
-metamorph.gui.editor.shadow.onlyshadow=Only shaodws
+metamorph.gui.editor.shadow.onlyshadow=Only shadows
 metamorph.gui.editor.betterlights_shadow=Shadow
 
 metamorph.gui.editor.hitbox.enabled=Custom hitbox

@@ -1,5 +1,7 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
+import net.minecraft.client.resources.I18n;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.GuiScrollElement;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiButtonElement;
@@ -14,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NBTTagCompound;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Quick morph editor
@@ -32,8 +33,6 @@ public class GuiQuickEditor extends GuiElement
 
     public GuiLabelSearchListElement<NBTTagCompound> presets;
     public GuiScrollElement quickAccess;
-
-    private AbstractMorph last;
 
     public GuiQuickEditor(Minecraft mc, GuiCreativeMorphsList parent)
     {
@@ -82,6 +81,11 @@ public class GuiQuickEditor extends GuiElement
 
     private void pickRandomPreset(GuiButtonElement button)
     {
+        if (this.presets.list.getList().isEmpty())
+        {
+            return;
+        }
+
         int i = (int) (Math.random() * this.presets.list.getList().size());
 
         this.presets.list.setIndex(i);
@@ -90,11 +94,6 @@ public class GuiQuickEditor extends GuiElement
 
     public void setMorph(AbstractMorph morph, GuiAbstractMorph<AbstractMorph> editor)
     {
-        if (Objects.equals(this.last, morph))
-        {
-            return;
-        }
-
         /* Fill quick access */
         this.quickAccess.removeAll();
 
@@ -113,13 +112,11 @@ public class GuiQuickEditor extends GuiElement
 
         this.toggleVisibility(this.presets.isVisible() ? this.presetsButton : this.quickAccessButton);
         this.resize();
-
-        this.last = morph;
     }
 
     protected void setPreset(List<Label<NBTTagCompound>> label)
     {
-        if (!label.isEmpty())
+        if (!label.isEmpty() && this.parent.getSelected() != null)
         {
             this.parent.getSelected().fromNBT(label.get(0).value);
         }
@@ -128,11 +125,11 @@ public class GuiQuickEditor extends GuiElement
     @Override
     public void draw(GuiContext context)
     {
-        this.area.draw(0xaa000000);
+        this.area.draw(GuiTheme.pick(GuiTheme.PANEL, 0xaa000000));
 
         if (this.presets.isVisible() && this.presets.list.getList().isEmpty())
         {
-            this.drawCenteredString(this.font, "No factory presets found...", this.presets.area.mx(), this.presets.area.my() - this.font.FONT_HEIGHT / 2, 0xffffff);
+            this.drawCenteredString(this.font, I18n.format("metamorph.gui.creative.no_presets"), this.presets.area.mx(), this.presets.area.my() - this.font.FONT_HEIGHT / 2, 0xffffff);
         }
 
         super.draw(context);

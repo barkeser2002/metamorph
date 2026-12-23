@@ -1,5 +1,6 @@
 package mchorse.vanilla_pack;
 
+import com.mojang.authlib.GameProfile;
 import mchorse.metamorph.Metamorph;
 import mchorse.metamorph.api.EntityUtils;
 import mchorse.metamorph.api.MorphManager;
@@ -68,8 +69,10 @@ public class MetamorphSection extends MorphSection
         NBTTagCompound tag = new NBTTagCompound();
 
         tag.setString("Name", "player");
-        tag.setString("Username", "Notch");
         notch.fromNBT(tag);
+
+        /* Someone who's already here, their skin doesn't have to be looked up in the internet */
+        notch.profile = world.playerEntities.isEmpty() ? new GameProfile(null, "Notch") : world.playerEntities.get(0).getGameProfile();
 
         this.get("generic").add(new BlockMorph());
         this.get("generic").add(new ItemMorph());

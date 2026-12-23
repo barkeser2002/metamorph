@@ -155,18 +155,10 @@ public class MetamorphFactory implements IMorphFactory
             return true;
         }
 
-        Class<? extends Entity> clazz = null;
         ResourceLocation key = new ResourceLocation(name);
+        EntityEntry entry = ForgeRegistries.ENTITIES.getValue(key);
 
-        for (EntityEntry entity : ForgeRegistries.ENTITIES)
-        {
-            if (entity.getRegistryName().equals(key))
-            {
-                clazz = entity.getEntityClass();
-            }
-        }
-
-        return clazz == null ? false : EntityLivingBase.class.isAssignableFrom(clazz);
+        return entry != null && key.equals(entry.getRegistryName()) && EntityLivingBase.class.isAssignableFrom(entry.getEntityClass());
     }
 
     /**

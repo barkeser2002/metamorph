@@ -1,6 +1,6 @@
 package mchorse.vanilla_pack.render;
 
-import mchorse.mclib.utils.Color;
+import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
@@ -16,6 +16,13 @@ public class ItemExtruder
 {
     private static Map<ResourceLocation, CachedExtrusion> cache = new HashMap<ResourceLocation, CachedExtrusion>();
 
+    /**
+     * Textures that couldn't be extruded, and the time when they can be tried again
+     */
+    private static Map<ResourceLocation, Long> failed = new HashMap<ResourceLocation, Long>();
+
+    private static final long RETRY_DELAY = 3000;
+
     public static CachedExtrusion extrude(ResourceLocation texture)
     {
         CachedExtrusion extrusion = cache.get(texture);
@@ -25,16 +32,29 @@ public class ItemExtruder
             return extrusion;
         }
 
-        BufferedImage pixels = null;
+        /* The texture might be still downloading, but there is no need to try it every frame */
+        Long time = failed.get(texture);
 
-        try
+        if (time != null && System.currentTimeMillis() < time)
         {
-            pixels = ImageIO.read(Minecraft.getMinecraft().getResourceManager().getResource(texture).getInputStream());
+            return null;
+        }
+
+        failed.put(texture, System.currentTimeMillis() + RETRY_DELAY);
+
+        BufferedImage pixels;
+
+        try (InputStream stream = Minecraft.getMinecraft().getResourceManager().getResource(texture).getInputStream())
+        {
+            pixels = ImageIO.read(stream);
         }
         catch (Exception e)
         {
-            cache.put(texture, null);
+            return null;
+        }
 
+        if (pixels == null)
+        {
             return null;
         }
 
@@ -88,8 +108,23 @@ public class ItemExtruder
         extrusion.flush();
 
         cache.put(texture, extrusion);
+        failed.remove(texture);
 
         return extrusion;
+    }
+
+    /**
+     * Free all extrusions, the textures might have been changed by a resource pack
+     */
+    public static void clear()
+    {
+        for (CachedExtrusion extrusion : cache.values())
+        {
+            extrusion.delete();
+        }
+
+        cache.clear();
+        failed.clear();
     }
 
     private static void generateNeighbors(BufferedImage pixels, CachedExtrusion extrusion, int i, int j, int x, int y, float d, float w, float h)
@@ -109,7 +144,7 @@ public class ItemExtruder
             );
         }
 
-        if (!hasPixel(pixels, x + 1, y) || i == 15)
+        if (!hasPixel(pixels, x + 1, y) || i == w - 1)
         {
             fillTexturedNormalQuad(extrusion,
                 (i + 1) / w - 0.5F, -(j + 1) / h + 0.5F, d,
@@ -133,7 +168,7 @@ public class ItemExtruder
             );
         }
 
-        if (!hasPixel(pixels, x, y + 1) || j == 15)
+        if (!hasPixel(pixels, x, y + 1) || j == h - 1)
         {
             fillTexturedNormalQuad(extrusion,
                 (i + 1) / w - 0.5F, -(j + 1) / h + 0.5F, -d,
@@ -153,9 +188,7 @@ public class ItemExtruder
             return false;
         }
 
-        Color pixel = new Color().set(pixels.getRGB(x, y));
-
-        return pixel != null && pixel.a >= 1;
+        return (pixels.getRGB(x, y) >>> 24) == 255;
     }
 
     /**

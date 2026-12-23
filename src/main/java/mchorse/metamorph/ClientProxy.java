@@ -1,5 +1,8 @@
 package mchorse.metamorph;
 
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.IReloadableResourceManager;
+import mchorse.vanilla_pack.render.ItemExtruder;
 import mchorse.mclib.utils.OpHelper;
 import mchorse.metamorph.api.MorphUtils;
 import mchorse.metamorph.client.EntityModelHandler;
@@ -95,6 +98,13 @@ public class ClientProxy extends CommonProxy
 
         models.loadSelectors();
 
+        IResourceManager resources = Minecraft.getMinecraft().getResourceManager();
+
+        if (resources instanceof IReloadableResourceManager)
+        {
+            ((IReloadableResourceManager) resources).registerReloadListener((manager) -> ItemExtruder.clear());
+        }
+
         if (!this.selectors.exists())
         {
             MorphUtils.generateFile(this.selectors, "[]");
@@ -102,7 +112,7 @@ public class ClientProxy extends CommonProxy
 
         if (!this.list.exists())
         {
-            MorphUtils.generateFile(this.selectors, "[]");
+            MorphUtils.generateFile(this.list, "[]");
         }
     }
 

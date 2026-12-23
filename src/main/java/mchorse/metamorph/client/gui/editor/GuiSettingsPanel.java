@@ -72,6 +72,8 @@ public class GuiSettingsPanel extends GuiMorphPanel<AbstractMorph, GuiAbstractMo
             {
                 this.morph.keybind = key;
             }
+
+            this.updateNBT();
         });
         this.keybind.tooltip(IKey.lang("metamorph.gui.editor.keybind_tooltip"));
         this.reset = new GuiButtonElement(mc, IKey.lang("metamorph.gui.editor.reset"), (button) ->
@@ -79,9 +81,14 @@ public class GuiSettingsPanel extends GuiMorphPanel<AbstractMorph, GuiAbstractMo
             this.morph.clearForcedSettings();
 
             MorphManager.INSTANCE.applySettings(this.morph);
+            this.fillData(this.morph);
             this.editor.setPanel(this.editor.defaultPanel);
         });
-        this.displayName = new GuiTextElement(mc, (string) -> this.morph.displayName = string);
+        this.displayName = new GuiTextElement(mc, (string) ->
+        {
+            this.morph.displayName = string;
+            this.updateNBT();
+        });
         this.abilities = new GuiStringListElement(mc, (values) ->
         {
         	this.morph.forceEditSettings((settings) ->
@@ -159,14 +166,34 @@ public class GuiSettingsPanel extends GuiMorphPanel<AbstractMorph, GuiAbstractMo
         this.right = new GuiScrollElement(mc);
         this.right.flex().relative(this).x(1F).w(130).h(1F).anchorX(1F).column(5).vertical().stretch().scroll().height(20).padding(10);
 
-        this.hitboxEnabled = new GuiToggleElement(mc, IKey.lang("metamorph.gui.editor.hitbox.enabled"), (b) -> this.morph.hitbox.enabled = b.isToggled());
-        this.hitboxWidth = new GuiTrackpadElement(mc, (value) -> this.morph.hitbox.width = value.floatValue());
+        this.hitboxEnabled = new GuiToggleElement(mc, IKey.lang("metamorph.gui.editor.hitbox.enabled"), (b) ->
+        {
+            this.morph.hitbox.enabled = b.isToggled();
+            this.updateNBT();
+        });
+        this.hitboxWidth = new GuiTrackpadElement(mc, (value) ->
+        {
+            this.morph.hitbox.width = value.floatValue();
+            this.updateNBT();
+        });
         this.hitboxWidth.limit(0.01, Integer.MAX_VALUE).tooltip(IKey.lang("metamorph.gui.editor.hitbox.width"));
-        this.hitboxHeight = new GuiTrackpadElement(mc, (value) -> this.morph.hitbox.height = value.floatValue());
+        this.hitboxHeight = new GuiTrackpadElement(mc, (value) ->
+        {
+            this.morph.hitbox.height = value.floatValue();
+            this.updateNBT();
+        });
         this.hitboxHeight.limit(0.01, Integer.MAX_VALUE).tooltip(IKey.lang("metamorph.gui.editor.hitbox.height"));
-        this.hitboxSneakingHeight = new GuiTrackpadElement(mc, (value) -> this.morph.hitbox.sneakingHeight = value.floatValue());
+        this.hitboxSneakingHeight = new GuiTrackpadElement(mc, (value) ->
+        {
+            this.morph.hitbox.sneakingHeight = value.floatValue();
+            this.updateNBT();
+        });
         this.hitboxSneakingHeight.limit(0.01, Integer.MAX_VALUE).tooltip(IKey.lang("metamorph.gui.editor.hitbox.sneaking_height"));
-        this.hitboxEyePosition = new GuiTrackpadElement(mc, (value) -> this.morph.hitbox.eye = value.floatValue());
+        this.hitboxEyePosition = new GuiTrackpadElement(mc, (value) ->
+        {
+            this.morph.hitbox.eye = value.floatValue();
+            this.updateNBT();
+        });
         this.hitboxEyePosition.limit(0.01, Integer.MAX_VALUE).tooltip(IKey.lang("metamorph.gui.editor.hitbox.eye_tooltip"));
 
         this.right.add(this.hitboxEnabled);
@@ -202,6 +229,7 @@ public class GuiSettingsPanel extends GuiMorphPanel<AbstractMorph, GuiAbstractMo
             {
                 settings.betterLightsShadow = element.isToggled();
             });
+            this.updateNBT();
         });
 
         if (BetterLightsHelper.isBetterLightsLoaded())

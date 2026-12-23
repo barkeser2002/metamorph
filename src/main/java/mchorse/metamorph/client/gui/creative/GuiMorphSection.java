@@ -1,5 +1,8 @@
 package mchorse.metamorph.client.gui.creative;
 
+import mchorse.mclib.client.gui.utils.GuiTheme;
+import java.util.Map;
+import java.util.IdentityHashMap;
 import mchorse.mclib.McLib;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.context.GuiContextMenu;
@@ -50,6 +53,8 @@ public class GuiMorphSection extends GuiElement
     public int height;
 
     private String filter = "";
+    private Map<AbstractMorph, Boolean> matches = new IdentityHashMap<AbstractMorph, Boolean>();
+    private long lastMatch;
 
     public static String getMorphCommand(AbstractMorph morph)
     {
@@ -108,6 +113,7 @@ public class GuiMorphSection extends GuiElement
     public void setFilter(String filter)
     {
         this.filter = filter;
+        this.matches.clear();
     }
 
     public boolean noFilter()
@@ -117,9 +123,9 @@ public class GuiMorphSection extends GuiElement
 
     public boolean isMatching(AbstractMorph morph)
     {
-        if (this.favorite)
+        if (this.favorite && !morph.favorite)
         {
-            return morph.favorite;
+            return false;
         }
 
         if (this.filter.isEmpty())
@@ -127,6 +133,28 @@ public class GuiMorphSection extends GuiElement
             return true;
         }
 
+        /* It's asked several times per frame for every morph, and display names aren't free */
+        long now = System.currentTimeMillis();
+
+        if (now - this.lastMatch > 500)
+        {
+            this.matches.clear();
+            this.lastMatch = now;
+        }
+
+        Boolean match = this.matches.get(morph);
+
+        if (match == null)
+        {
+            match = this.isMatchingFilter(morph);
+            this.matches.put(morph, match);
+        }
+
+        return match;
+    }
+
+    private boolean isMatchingFilter(AbstractMorph morph)
+    {
         return morph.name.toLowerCase().contains(this.filter) || morph.getDisplayName().toLowerCase().contains(this.filter);
     }
 
@@ -156,21 +184,13 @@ public class GuiMorphSection extends GuiElement
     public AbstractMorph getMorphAt(GuiMorphs morphs)
     {
         int row = this.getPerRow();
-        int size = this.category.getMorphs().size();
+        int size = this.getMorphsSize(this.category);
+        int lastRow = (size - 1) / row;
 
         /* Shortcuts */
-        if (morphs.y < 0 || size == 0)
+        if (morphs.y < 0 || size == 0 || morphs.y > lastRow)
         {
             return null;
-        }
-        else if (morphs.y < size / row + 1)
-        {
-            int i = morphs.x + morphs.y * row;
-
-            if (i >= size)
-            {
-                return this.category.getMorphs().get(size - 1);
-            }
         }
 
         /* Find the actual morph */
@@ -178,6 +198,9 @@ public class GuiMorphSection extends GuiElement
 
         if (morphs.x < 0) morphs.x = row - 1;
         if (morphs.x > row - 1) morphs.x = 0;
+
+        /* The last row might be incomplete */
+        if (morphs.y == lastRow) morphs.x = Math.min(morphs.x, (size - 1) % row);
 
         for (AbstractMorph morph : this.category.getMorphs())
         {
@@ -209,12 +232,12 @@ public class GuiMorphSection extends GuiElement
         {
             int count = this.getMorphsSize(category);
 
+            y += CATEGORY_HEIGHT + 5;
+
             if (category.isHidden() || (count == 0 && !this.noFilter()))
             {
                 continue;
             }
-
-            y += CATEGORY_HEIGHT + 5;
 
             for (int i = 0, j = 0; i < category.getMorphs().size(); i ++)
             {
@@ -459,7 +482,24 @@ public class GuiMorphSection extends GuiElement
         /* Draw header */
         Icon toggleIcon = this.section.hidden ? Icons.MOVE_DOWN : Icons.MOVE_UP;
 
-        Gui.drawRect(this.area.x, this.area.y, this.area.ex(), this.area.y + HEADER_HEIGHT, 0xbb000000);
+        boolean themed = GuiTheme.isEnabled();
+        boolean hoverHeader = this.area.isInside(context) && context.mouseY - this.area.y < HEADER_HEIGHT;
+
+        if (themed)
+        {
+            GuiTheme.header(this.area.x, this.area.y, this.area.ex(), this.area.y + HEADER_HEIGHT);
+
+            if (hoverHeader)
+            {
+                Gui.drawRect(this.area.x, this.area.y, this.area.ex(), this.area.y + HEADER_HEIGHT, GuiTheme.HOVER);
+            }
+        }
+        else
+        {
+            Gui.drawRect(this.area.x, this.area.y, this.area.ex(), this.area.y + HEADER_HEIGHT, 0xbb000000);
+        }
+
+        GlStateManager.color(1F, 1F, 1F, 1F);
 
         this.font.drawStringWithShadow(this.section.getTitle(), this.area.x + 7, this.area.y + 10 - this.font.FONT_HEIGHT / 2, 0xffffff);
         toggleIcon.render(this.area.ex() - 18 - 3, this.area.y + 10 + (this.section.hidden ? 1 : -1), 0, 0.5F);
@@ -483,7 +523,23 @@ public class GuiMorphSection extends GuiElement
         {
             int count = this.getMorphsSize(category);
 
-            GuiDraw.drawTextBackground(this.font, category.getTitle(), this.area.x + 7, this.area.y + y + 8 - this.font.FONT_HEIGHT / 2, 0xeeeeee, ColorUtils.HALF_BLACK, 2);
+            String title = category.getTitle();
+
+            if (themed)
+            {
+                int ty = this.area.y + y + 8;
+                String amount = String.valueOf(count);
+
+                this.font.drawStringWithShadow(title, this.area.x + 7, ty - this.font.FONT_HEIGHT / 2, GuiTheme.TEXT);
+                this.font.drawStringWithShadow(amount, this.area.x + 12 + this.font.getStringWidth(title), ty - this.font.FONT_HEIGHT / 2, GuiTheme.MUTED);
+                Gui.drawRect(this.area.x + 18 + this.font.getStringWidth(title) + this.font.getStringWidth(amount), ty, this.area.ex() - 26, ty + 1, GuiTheme.BORDER);
+            }
+            else
+            {
+                GuiDraw.drawTextBackground(this.font, title, this.area.x + 7, this.area.y + y + 8 - this.font.FONT_HEIGHT / 2, 0xeeeeee, ColorUtils.HALF_BLACK, 2);
+            }
+
+            GlStateManager.color(1F, 1F, 1F, 1F);
 
             (category.hidden ? Icons.MOVE_DOWN : Icons.MOVE_UP).render(this.area.ex() - 18 - 3, this.area.y + y + CATEGORY_HEIGHT / 2 + (category.hidden ? 1 : -1), 0, 0.5F);
 
@@ -539,7 +595,7 @@ public class GuiMorphSection extends GuiElement
                     GuiDraw.unscissor(context);
                 }
 
-                if (Area.SHARED.y > viewport.ey())
+                if (my > viewport.ey())
                 {
                     break category;
                 }
@@ -558,11 +614,11 @@ public class GuiMorphSection extends GuiElement
     {
         if (selected && !morph.errorRendering)
         {
-            Gui.drawRect(x, y, x + w, y + h, 0xaa000000 + McLib.primaryColor.get());
+            Gui.drawRect(x, y, x + w, y + h, (GuiTheme.isEnabled() ? 0x55000000 : 0xaa000000) + McLib.primaryColor.get());
         }
         else if (hover)
         {
-            Gui.drawRect(x, y, x + w, y + h, 0x66000000);
+            Gui.drawRect(x, y, x + w, y + h, GuiTheme.pick(0x22ffffff, 0x66000000));
         }
 
         int spot = (int) (w * 0.4F);

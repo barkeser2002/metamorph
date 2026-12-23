@@ -55,7 +55,17 @@ public class BlockMorph extends ItemStackMorph
     {
         if (stack.getItem() instanceof ItemBlock)
         {
-            this.block = ((ItemBlock) stack.getItem()).getBlock().getStateFromMeta(stack.getItemDamage());
+            Block block = ((ItemBlock) stack.getItem()).getBlock();
+
+            try
+            {
+                this.block = block.getStateFromMeta(stack.getItemDamage());
+            }
+            catch (RuntimeException e)
+            {
+                /* Item's damage isn't necessarily a valid block meta */
+                this.block = block.getDefaultState();
+            }
         }
     }
 

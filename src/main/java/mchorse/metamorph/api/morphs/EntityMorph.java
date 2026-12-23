@@ -210,12 +210,20 @@ public class EntityMorph extends AbstractMorph implements IBodyPartProvider
             this.setupLimbs();
         }
 
+        EntityMorph lastMorph = this.layer == null ? null : this.layer.morph;
+
         this.setupBodyPart();
         this.replaceUserTexture();
 
-        GuiUtils.drawEntityOnScreen(x, y, scale, entity, alpha);
-
-        this.restoreMobTexture();
+        try
+        {
+            GuiUtils.drawEntityOnScreen(x, y, scale, entity, alpha);
+        }
+        finally
+        {
+            this.restoreMobTexture();
+            this.restoreBodyPart(lastMorph);
+        }
     }
 
     @Override
@@ -346,38 +354,58 @@ public class EntityMorph extends AbstractMorph implements IBodyPartProvider
                 ((ModelBiped) model).isSneak = entity.isSneaking();
             }
 
+            /* Morphs can be nested through body parts, so previous values have to be restored */
+            EntityLivingBase lastRenderEntity = renderEntity;
+            EntityMorph lastMorph = this.layer == null ? null : this.layer.morph;
+
             renderEntity = entity;
             this.setupBodyPart();
             this.replaceUserTexture();
 
             GlStateManager.pushMatrix();
-            GlStateManager.translate(x, y, z);
-            GlStateManager.scale(this.scale, this.scale, this.scale);
 
-            if (this.entity instanceof EntityDragon)
+            try
             {
-                GlStateManager.rotate(180, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translate(x, y, z);
+                GlStateManager.scale(this.scale, this.scale, this.scale);
+
+                if (this.entity instanceof EntityDragon)
+                {
+                    GlStateManager.rotate(180, 0.0F, 1.0F, 0.0F);
+                }
 
                 Minecraft.getMinecraft().getRenderManager().renderEntity(this.entity, 0, 0, 0, entityYaw, partialTicks, false);
             }
-            else
+            finally
             {
-                Minecraft.getMinecraft().getRenderManager().renderEntity(this.entity, 0, 0, 0, entityYaw, partialTicks, false);
+                GlStateManager.popMatrix();
+
+                this.restoreMobTexture();
+                this.restoreBodyPart(lastMorph);
+
+                if (model instanceof ModelBiped)
+                {
+                    ((ModelBiped) model).isSneak = wasSneak;
+                }
+
+                renderEntity = lastRenderEntity;
             }
-
-            GlStateManager.popMatrix();
-
-            this.restoreMobTexture();
-
-            if (model instanceof ModelBiped)
-            {
-                ((ModelBiped) model).isSneak = wasSneak;
-            }
-
-            renderEntity = null;
         }
     }
-    
+
+    /**
+     * The layer is shared with all entities that use the same renderer, so if this morph
+     * would stay in it, its body parts would appear on the real entities as well
+     */
+    @SideOnly(Side.CLIENT)
+    private void restoreBodyPart(EntityMorph last)
+    {
+        if (this.layer != null)
+        {
+            this.layer.morph = last;
+        }
+    }
+
     /* Entity morph settings */
 
     /**
