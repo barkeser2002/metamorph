@@ -377,6 +377,12 @@ public class Morphing implements IMorphing
         if (morphing.getCurrentMorph() != null)
         {
             this.setCurrentMorph(morphing.getCurrentMorph().copy(), player, true);
+
+            /* The new player doesn't have the health from before the morph */
+            this.setLastHealth(morphing.getLastHealth());
+            this.setLastHealthRatio(morphing.getLastHealthRatio());
+            this.setHasSquidAir(morphing.getHasSquidAir());
+            this.setSquidAir(morphing.getSquidAir());
         }
         else
         {

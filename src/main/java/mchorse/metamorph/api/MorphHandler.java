@@ -22,6 +22,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.common.gameevent.TickEvent.PlayerTickEvent;
 
@@ -347,6 +348,21 @@ public class MorphHandler
         if (capability != null && capability.getCurrentMorph() != null)
         {
             capability.getCurrentMorph().onChangeDimension(event.player, event.fromDim, event.toDim);
+        }
+    }
+
+    /**
+     * Bukkit teleports to another world fire the respawn event instead of
+     * {@link PlayerChangedDimensionEvent}
+     */
+    @SubscribeEvent
+    public void onPlayerRespawn(PlayerRespawnEvent event)
+    {
+        IMorphing capability = Morphing.get(event.player);
+
+        if (capability != null && capability.getCurrentMorph() != null)
+        {
+            capability.getCurrentMorph().onChangeDimension(event.player, event.player.dimension, event.player.dimension);
         }
     }
 
