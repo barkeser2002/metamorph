@@ -231,7 +231,12 @@ public class RenderingHandler
     @SubscribeEvent
     public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event)
     {
-        MorphManager.INSTANCE.list.reset();
-        ClientProxy.survivalScreen = null;
+        /* The event is fired on the network thread: when the connection drops while a
+         * morph menu is open, the client thread may be drawing these very lists */
+        Minecraft.getMinecraft().addScheduledTask(() ->
+        {
+            MorphManager.INSTANCE.list.reset();
+            ClientProxy.survivalScreen = null;
+        });
     }
 }
