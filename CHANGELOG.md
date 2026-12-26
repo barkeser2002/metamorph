@@ -1,3 +1,7 @@
+## Metamorph 1.4.3
+
+* Alışılmış modeli olmayan canlıların morph'u düzenlenince oyunun çökmesi düzeltildi
+
 ## Metamorph 1.4.2
 
 * Morph menüsü açıkken sunucu bağlantısı kopunca oyunun çökmesi düzeltildi
