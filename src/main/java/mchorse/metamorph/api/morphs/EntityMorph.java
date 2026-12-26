@@ -1020,10 +1020,17 @@ public class EntityMorph extends AbstractMorph implements IBodyPartProvider
             return;
         }
 
-        ModelBase model = this.renderer.getMainModel();
-
         /* Setup model limbs map */
         this.limbs = new HashMap<String, ModelRenderer>();
+
+        /* Some mods render living entities without RenderLivingBase, those
+         * have no model to take limbs from */
+        ModelBase model = this.renderer == null ? null : this.renderer.getMainModel();
+
+        if (model == null)
+        {
+            return;
+        }
 
         Field[] fields = FieldUtils.getAllFields(model.getClass());
 
