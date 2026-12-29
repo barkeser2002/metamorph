@@ -1,3 +1,9 @@
+## Metamorph 1.4.4
+
+* Sunucuya girince morph tuşlarının, morph menüsü bir kez açılana kadar çalışmaması düzeltildi
+* Okunamayan ya da sunucuda yasaklı olan kayıtlı morph'ların listeden kalıcı olarak silinmesi düzeltildi
+* Morph listesi yazılırken oyun kapanırsa listenin bozulması düzeltildi, bozuk listenin kopyası saklanıyor
+
 ## Metamorph 1.4.3
 
 * Alışılmış modeli olmayan canlıların morph'u düzenlenince oyunun çökmesi düzeltildi

@@ -1,6 +1,7 @@
 {
     "homepage": "https://github.com/barkeser2002/metamorph/releases",
     "1.12.2": {
+        "1.4.4": "Fixes morph keybinds after joining a server and losing saved morphs.",
         "1.4.3": "Fixes a crash when editing a mob morph without a regular model.",
         "1.4.2": "Fixes a crash when the connection drops while a morph menu is open.",
         "1.4.1": "Athena theme, Turkish translation, performance, crash and security fixes.",
@@ -41,8 +42,8 @@
         "1.1.5": "This is a small, quick and dirty patch that provides several bugfixes (mainly for Blockbuster's update)."
     },
     "promos": {
-        "1.12.2-latest":"1.4.2",
-        "1.12.2-recommended":"1.4.2",
+        "1.12.2-latest":"1.4.4",
+        "1.12.2-recommended":"1.4.4",
         "1.11.2-latest":"1.1.10",
         "1.11.2-recommended":"1.1.10",
         "1.10.2-latest":"1.1.10",
